@@ -1,0 +1,35 @@
+name: Teensy firmware
+
+on:
+  push:
+    paths:
+      - "firmware/teensy/**"
+      - ".github/workflows/firmware.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/teensy/platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build full firmware
+        run: pio run -d firmware/teensy -e teensy41
+
+      - name: Build M0 touch test
+        run: pio run -d firmware/teensy -e teensy41_test

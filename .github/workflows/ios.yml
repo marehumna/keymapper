@@ -1,0 +1,77 @@
+name: iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Xcode 26 is required by AdaptiveAppShell's Liquid Glass code.
+    # If this label is unavailable, change it to macos-15 and install Xcode 26.
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode versions
+        run: |
+          ls /Applications | grep -i xcode || true
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: app
+        run: xcodegen generate
+
+      - name: Resolve packages
+        working-directory: app
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project KeyMapper.xcodeproj \
+            -scheme KeyMapper
+
+      - name: Build unsigned app
+        working-directory: app
+        run: |
+          xcodebuild \
+            -project KeyMapper.xcodeproj \
+            -scheme KeyMapper \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: app
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name 'KeyMapper.app' -print -quit)"
+          test -n "$APP_PATH"
+          echo "Packaging $APP_PATH"
+          rm -rf Payload KeyMapper.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry KeyMapper.ipa Payload
+          ls -lh KeyMapper.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyMapper-ipa
+          path: app/KeyMapper.ipa
+          if-no-files-found: error

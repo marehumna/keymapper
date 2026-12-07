@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Sample Shooter",
+  "orientation": "landscape",
+  "screen": {
+    "width": 2732,
+    "height": 2048
+  },
+  "controls": [
+    {
+      "id": "joystick-1",
+      "type": "joystick",
+      "name": "Move",
+      "keys": ["W", "A", "S", "D"],
+      "center": { "x": 0.16, "y": 0.75 },
+      "radius": 0.08,
+      "deadzone": 0.0
+    },
+    {
+      "id": "look-1",
+      "type": "look",
+      "name": "Look",
+      "activation": "AltLeft",
+      "zone": { "x": 0.52, "y": 0.28, "w": 0.40, "h": 0.44 },
+      "sensitivity": 1.0,
+      "invertY": false
+    },
+    {
+      "id": "fire-1",
+      "type": "tap",
+      "name": "Fire",
+      "key": "Space",
+      "point": { "x": 0.90, "y": 0.82 },
+      "durationMs": 40
+    },
+    {
+      "id": "reload-1",
+      "type": "tap",
+      "name": "Reload",
+      "key": "R",
+      "point": { "x": 0.80, "y": 0.82 },
+      "durationMs": 40
+    },
+    {
+      "id": "heal-1",
+      "type": "macro",
+      "name": "Heal",
+      "key": "F",
+      "point": { "x": 0.70, "y": 0.88 },
+      "steps": [
+        { "type": "tap", "point": { "x": 0.80, "y": 0.82 }, "durationMs": 40 },
+        { "type": "delay", "ms": 120 },
+        { "type": "tap", "point": { "x": 0.90, "y": 0.82 }, "durationMs": 40 }
+      ]
+    }
+  ]
+}

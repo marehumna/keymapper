@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standardprojekt.local/keymapper/profile.schema.json",
+  "title": "KeyMapper Profile",
+  "type": "object",
+  "required": ["version", "name", "orientation", "controls"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "orientation": { "enum": ["landscape", "portrait"] },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/control" }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "keyName": {
+      "type": "string",
+      "description": "HID usage name understood by the bridge, e.g. W, Space, AltLeft.",
+      "minLength": 1
+    },
+    "macroStep": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["tap", "hold", "delay"] },
+        "point": { "$ref": "#/$defs/point" },
+        "durationMs": { "type": "integer", "minimum": 8, "maximum": 5000 },
+        "ms": { "type": "integer", "minimum": 0, "maximum": 60000 }
+      }
+    },
+    "control": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["tap", "hold", "joystick", "look", "macro"] },
+        "name": { "type": "string", "minLength": 1 },
+        "key": { "$ref": "#/$defs/keyName" },
+        "activation": { "$ref": "#/$defs/keyName" },
+        "point": { "$ref": "#/$defs/point" },
+        "durationMs": { "type": "integer", "minimum": 8, "maximum": 5000 },
+        "keys": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/keyName" },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "center": { "$ref": "#/$defs/point" },
+        "radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.5 },
+        "deadzone": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "zone": {
+          "type": "object",
+          "required": ["x", "y", "w", "h"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y": { "type": "number", "minimum": 0, "maximum": 1 },
+            "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+          }
+        },
+        "sensitivity": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "invertY": { "type": "boolean" },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/macroStep" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "joystick" } } },
+          "then": { "required": ["keys", "center", "radius"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "look" } } },
+          "then": { "required": ["activation", "zone"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "tap" } } },
+          "then": { "required": ["key", "point"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "hold" } } },
+          "then": { "required": ["key", "point"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "macro" } } },
+          "then": { "required": ["key", "steps"] }
+        }
+      ]
+    }
+  }
+}
