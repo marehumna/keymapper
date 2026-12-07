@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfilesView: View {
-    @Environment(ProfileStore.self) private var store
+    @EnvironmentObject private var store: ProfileStore
 
     @State private var showingNew = false
     @State private var newName = ""

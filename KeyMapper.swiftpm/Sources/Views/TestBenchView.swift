@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct TestBenchView: View {
-    @Environment(ProfileStore.self) private var store
+    @EnvironmentObject private var store: ProfileStore
 
     @State private var pressed: Set<String> = []
     @State private var log: [LogEntry] = []
@@ -37,6 +37,7 @@ struct TestBenchView: View {
             }
         }
         .focusable()
+        .focusEffectDisabled()
         .focused($focused)
         .onTapGesture { focused = true }
         .task { focused = true }

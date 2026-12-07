@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct LayoutEditorView: View {
-    @Environment(ProfileStore.self) private var store
+    @EnvironmentObject private var store: ProfileStore
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var selectedID: Control.ID?

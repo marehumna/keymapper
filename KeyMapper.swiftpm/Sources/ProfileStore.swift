@@ -1,16 +1,15 @@
+import Combine
 import Foundation
-import Observation
 
 @MainActor
-@Observable
-final class ProfileStore {
-    var profiles: [Profile]
-    var activeProfileID: UUID
-    var settings: AppSettings
-    var selectedControlID: UUID?
+final class ProfileStore: ObservableObject {
+    @Published var profiles: [Profile]
+    @Published var activeProfileID: UUID
+    @Published var settings: AppSettings
+    @Published var selectedControlID: UUID?
 
     private let stateURL: URL
-    @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    private var pendingSave: Task<Void, Never>?
 
     init() {
         let fileManager = FileManager.default

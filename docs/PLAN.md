@@ -1,5 +1,10 @@
 # KeyMapper — architecture and plan
 
+> **Historical / parked.** The shipped product is the standalone SwiftUI app in
+> [`../KeyMapper.swiftpm`](../KeyMapper.swiftpm), which runs in Swift
+> Playgrounds on the iPad and needs no hardware. This document describes the
+> earlier HID-bridge plan and is kept for reference only.
+
 > **Status: blocked on iPadOS.** iPadOS does not accept external USB HID
 > touchscreens, so the HID bridge described below does **not** produce touches
 > on an iPad. See [IPADOS-TOUCH-LIMITATION.md](IPADOS-TOUCH-LIMITATION.md).

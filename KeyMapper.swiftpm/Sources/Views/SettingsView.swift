@@ -2,13 +2,11 @@ import Foundation
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(ProfileStore.self) private var store
+    @EnvironmentObject private var store: ProfileStore
     @State private var confirmReset = false
     @State private var confirmDelete = false
 
     var body: some View {
-        @Bindable var store = store
-
         Form {
             Section("Editor") {
                 Toggle("Show grid", isOn: $store.settings.showGrid)

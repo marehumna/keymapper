@@ -52,6 +52,7 @@ struct KeyRecorderSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .contentShape(Rectangle())
             .focusable()
+            .focusEffectDisabled()
             .focused($focused)
             .onTapGesture { focused = true }
             .task { focused = true }

@@ -1,5 +1,8 @@
 # Bill of materials
 
+> **Optional / parked.** The KeyMapper app (`../KeyMapper.swiftpm`) needs none of
+> this. The list only applies if you revisit the experimental HID bridge.
+
 Prices are approximate. Buy the Teensy from PJRC or an authorized reseller;
 counterfeits are common.
 

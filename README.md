@@ -1,18 +1,36 @@
 # KeyMapper
 
-A standalone **SwiftUI keymapper app for iPadOS**, built on
-[Adaptive App Shell](https://github.com/mikonyaa/AdaptiveAppShell). Design
-touch-control layouts, bind keyboard keys, build macros, and test the mapping
-live with a wired keyboard.
+A standalone **SwiftUI keymapper app for iPadOS**, packaged as a **Swift
+Playgrounds app project**. Design touch-control layouts, bind keyboard keys,
+build macros, and test the mapping live with a wired keyboard.
 
-The app is the product. No Teensy, no hub, no second board is required.
+The app is the product. No Mac, no paid developer account, and no CI are
+required.
+
+## Run it on the iPad
+
+1. Install **Swift Playgrounds** from the App Store (free).
+2. Get the `KeyMapper.swiftpm` folder onto the iPad:
+   - **From GitHub:** open this repository in Safari → **Code → Download ZIP**
+     → unzip in **Files**.
+   - **From Windows:** copy `KeyMapper.swiftpm` to iCloud Drive, OneDrive, or
+     any file provider.
+3. Move `KeyMapper.swiftpm` into **iCloud Drive → Playgrounds** (the folder
+   Swift Playgrounds uses), or tap it in Files and choose **Open in Swift
+   Playgrounds**.
+4. Open **Swift Playgrounds → My Playgrounds**, select **KeyMapper**, and press
+   **▶ Run**.
+
+The app runs full screen inside Swift Playgrounds. It is not installed as a
+separate Home Screen app; that requires signing an `.ipa` with an Apple ID.
+See [`docs/INSTALL.md`](docs/INSTALL.md) for details and troubleshooting.
 
 ## What the app does
 
-- **Profiles** — create, rename, duplicate, delete and switch profiles. Every
-  change is saved automatically to the app's Documents folder.
-- **Layout editor** — a normalized 0…1 canvas with a draggable control marker,
-  optional grid and snapping, and a landscape/portrait toggle.
+- **Profiles** — create, rename, duplicate, delete and switch profiles. Changes
+  save automatically to the app's Documents folder.
+- **Layout editor** — a normalized 0…1 canvas with draggable controls, optional
+  grid and snapping, and a landscape/portrait toggle.
 - **Controls** — tap, hold, joystick, look zone and macro. Each control has its
   own key binding, duration, sensitivity, deadzone, geometry and activation key.
 - **Key recording** — press a key on a wired keyboard to bind it, or pick from a
@@ -34,43 +52,14 @@ The app is the product. No Teensy, no hub, no second board is required.
 | Test | Capture keyboard input and preview the mapping |
 | Settings | Editor defaults, data reset, about |
 
-## Build the `.ipa`
-
-Push the repo to GitHub. The **iOS IPA** workflow generates the Xcode project,
-resolves the Swift package, builds unsigned for `iphoneos`, and uploads
-`KeyMapper.ipa`.
-
-Install it with **Sideloadly** and a free Apple ID:
-
-1. Install Sideloadly and the Apple Devices/iTunes drivers on Windows.
-2. Download the `KeyMapper-ipa` artifact.
-3. Drag the `.ipa` onto Sideloadly, enter your Apple ID, click Start.
-4. For auto-refresh, run **AltStore + AltServer** on the same PC.
-
-A free Apple ID signs for 7 days. AltStore refreshes over Wi-Fi while the PC is
-on. See [`docs/INSTALL.md`](docs/INSTALL.md) for the full flow.
-
-## Build locally
-
-```bash
-brew install xcodegen
-cd app
-xcodegen generate
-open KeyMapper.xcodeproj
-```
-
-Requirements: Xcode 26, iOS 17+ deployment target, iPad only. The generated
-`KeyMapper.xcodeproj` is not checked in; `app/project.yml` is the source of
-truth.
-
 ## Project structure
 
 ```
-app/
-  project.yml                 XcodeGen spec
-  KeyMapper/
+KeyMapper.swiftpm/
+  Package.swift               Swift Playgrounds app manifest
+  Sources/
     KeyMapperApp.swift        @main
-    RootView.swift            Adaptive App Shell tabs
+    RootView.swift            TabView shell
     Models.swift              Profile, Control, MacroStep, AppSettings
     ProfileStore.swift        Persistence, CRUD, import/export
     WireProfile.swift         v1 JSON conversion
@@ -87,6 +76,7 @@ app/
       TestBenchView.swift
       SettingsView.swift
 protocol/                     Profile JSON schema and sample
+docs/                         Install notes and platform limitation
 ```
 
 ## A note on system-wide touch injection
@@ -94,18 +84,15 @@ protocol/                     Profile JSON schema and sample
 iOS and iPadOS do not let a normal app inject touches into another app. This app
 therefore **designs and tests** mappings; it cannot make a third-party game
 respond to them by itself. That requires a separate bridge or host that accepts
-the profile. The optional `firmware/` and hardware docs in this repository are
-that bridge; they are not needed to build, run or use the app. See
+the profile. See
 [`docs/IPADOS-TOUCH-LIMITATION.md`](docs/IPADOS-TOUCH-LIMITATION.md) for the
 platform details.
 
 ## Optional hardware material
 
-- [Plan and architecture](docs/PLAN.md)
-- [M0 test plan](docs/M0-TEST-PLAN.md)
-- [Protocol](docs/PROTOCOL.md)
-- [Bill of materials](docs/BOM.md)
-- [Teensy firmware](firmware/teensy/README.md)
+The `firmware/` folder and the hardware docs (`PLAN.md`, `PROTOCOL.md`,
+`BOM.md`, `M0-TEST-PLAN.md`) describe an experimental USB HID bridge. They are
+not needed to build or use the app.
 
 ## License
 

@@ -1,101 +1,92 @@
-# Install the iPad app
+# Run KeyMapper on the iPad
 
-The app is built by GitHub Actions and signed on Windows with a free Apple ID.
-No Mac and no paid developer account are required.
+KeyMapper is a **Swift Playgrounds app project**. You do not need a Mac, a paid
+developer account, or GitHub Actions.
 
-## 1. Build the IPA
+## Requirements
 
-### Push the repo from Windows
+- iPad with iPadOS 17 or later (iPadOS 26 recommended)
+- **Swift Playgrounds** from the App Store (free)
+- A wired USB keyboard for the **Test** tab (a USB-C hub is fine)
 
-Git is not installed by default. In PowerShell:
+## 1. Get the project onto the iPad
 
-```powershell
-winget install --id Git.Git -e --source winget
-```
+### Option A — from GitHub (recommended)
 
-Close and reopen PowerShell, then from the project folder:
+1. Push this repository to GitHub (see the last section if you have not).
+2. On the iPad, open the repository in Safari.
+3. Tap **Code → Download ZIP**.
+4. Open **Files**, find the downloaded `keymapper-main.zip`, and tap it to
+   unzip.
+5. Inside `keymapper-main` you will find **`KeyMapper.swiftpm`**.
 
-```powershell
-git init
-git add .
-git commit -m "KeyMapper app"
-git branch -M main
-```
+### Option B — from Windows
 
-Create an empty repository on GitHub (public is easiest; macOS minutes are
-free), then connect and push:
+Copy the `KeyMapper.swiftpm` folder to iCloud Drive, OneDrive, Google Drive, or
+email it as a ZIP. On the iPad, unzip it in **Files**.
 
-```powershell
-git remote add origin https://github.com/YOUR-NAME/YOUR-REPO.git
-git push -u origin main
-```
+## 2. Open it in Swift Playgrounds
 
-### Run the workflow
+The most reliable way:
 
-1. Open **Actions → iOS IPA → Run workflow** (or push to `main`).
-2. Wait for the green check, download the `KeyMapper-ipa` artifact, unzip it.
-   You get `KeyMapper.ipa`.
+1. Open **Files → iCloud Drive**.
+2. If there is no **Playgrounds** folder, open Swift Playgrounds once; it
+   creates the folder.
+3. Move **`KeyMapper.swiftpm`** into **iCloud Drive → Playgrounds**.
+4. Open **Swift Playgrounds**. KeyMapper appears in **My Playgrounds**.
+5. Tap it, then press **▶ Run**.
 
-If the workflow fails on `runs-on: macos-26`, change it to `macos-15` and add a
-step that selects Xcode 26. Adaptive App Shell needs the iOS 26 SDK.
+You can also tap `KeyMapper.swiftpm` directly in Files. If Files opens it as a
+folder instead, long-press it and choose **Share → Swift Playgrounds**, or move
+it into `iCloud Drive/Playgrounds`.
 
-## 2. Prepare Windows
+## 3. First run
 
-Install, in this order:
+1. The app opens on the **Layout** tab with the sample profile.
+2. Connect a wired USB keyboard.
+3. Open **Test**, tap the canvas once, and press keys. Bound controls light up
+   and the key log records presses and releases.
+4. Edit controls in **Layout**, manage profiles in **Profiles**, and build
+   sequences in **Macros**. Changes save automatically.
 
-1. **Apple Devices** (or iTunes) from apple.com — gives the USB drivers.
-   Do **not** use the Microsoft Store version.
-2. **Sideloadly** from sideloadly.io.
-3. **AltServer** from altstore.io (optional, for auto-refresh).
+## 4. Update the app
 
-Connect the iPad by cable and trust the computer when prompted.
+Replace the `KeyMapper.swiftpm` folder on the iPad with the newer copy. Your
+profiles live in the app's Documents container, so keep the same project name to
+keep them.
 
-## 3. Sign and install with Sideloadly
-
-1. Drag `KeyMapper.ipa` into Sideloadly.
-2. Enter your Apple ID. A free account works.
-3. Click **Start**.
-4. On the iPad: **Settings → General → VPN & Device Management** → trust your
-   Apple ID certificate.
-5. If prompted, enable **Settings → Privacy & Security → Developer Mode** and
-   reboot.
-
-The app runs for **7 days**.
-
-## 4. Keep it alive with AltStore
-
-A free Apple ID provisioning profile expires after 7 days. AltStore refreshes
-it automatically:
-
-1. Install **AltServer** on the same Windows PC.
-2. Install **AltStore** on the iPad through AltServer.
-3. Keep AltServer running; AltStore refreshes over Wi-Fi.
-
-Free Apple ID limits: 3 sideloaded apps, 10 new App IDs per week, 7-day
-expiry. That is fine for one personal app.
-
-## 5. First run
-
-1. Open **KeyMapper**. The app starts on the **Layout** tab with the sample
-   profile.
-2. Connect a wired USB keyboard (a hub is fine).
-3. Open the **Test** tab, tap the canvas once, and press keys. Controls bound
-   to those keys light up and the key log records every press and release.
-4. Edit controls on the **Layout** tab, manage profiles on **Profiles**, and
-   build timed sequences on **Macros**. Everything saves automatically.
-
-## If installation fails
+## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| App: `integrity could not be verified` | Trust the certificate in VPN & Device Management |
-| App: device not detected | Install Apple Devices/iTunes from apple.com; try another cable/port |
-| App: `maximum number of apps reached` | Delete another sideloaded app |
-| App: provisioning profile expired | Re-sign with Sideloadly or let AltStore refresh |
-| Test tab does not react | Tap the canvas to focus capture; make sure the keyboard is wired |
+| "Unsupported file format" | Make sure the folder ends in `.swiftpm` and `Package.swift` is directly inside it. Update Swift Playgrounds. Move the folder into `iCloud Drive/Playgrounds`. |
+| Project does not appear in Playgrounds | Open Playgrounds once, then move the project into `iCloud Drive/Playgrounds`. |
+| Build error about `AppleProductTypes` | You opened the folder in the wrong tool. Open it in Swift Playgrounds (or Xcode 15+), not a plain text editor. |
+| Test tab does not react | Tap the canvas to focus capture. Check the keyboard under **Settings → General → Keyboard → Hardware Keyboard**. |
+| App data disappeared | The app saves to its own Documents container. Keep the same `.swiftpm` project; do not create a new project with the same name. |
 
-## Optional hardware material
+## What Swift Playgrounds does not do
 
-The `firmware/` folder and the hardware docs (`PLAN.md`, `PROTOCOL.md`,
-`BOM.md`, `M0-TEST-PLAN.md`) describe an experimental USB HID bridge. They are
-not needed to build, install or use the app.
+- It does **not** install a separate Home Screen app. KeyMapper runs full screen
+  from inside Swift Playgrounds.
+- It does **not** let the app inject touches into other apps. See
+  [`IPADOS-TOUCH-LIMITATION.md`](IPADOS-TOUCH-LIMITATION.md).
+
+## If you want a standalone app icon later
+
+Build an unsigned `.ipa` and sign it with Sideloadly or AltStore using a free
+Apple ID. That path needs a Mac or a macOS CI runner. The earlier XcodeGen
+project is in the git history if you want to revisit it.
+
+## Push the repository (Windows)
+
+If the repo is not on GitHub yet:
+
+```powershell
+cd /d "C:\Users\user\Documents\Standardprojekt"
+git add .
+git commit -m "Convert to Swift Playgrounds app"
+git push
+```
+
+Then follow **Option A** above.

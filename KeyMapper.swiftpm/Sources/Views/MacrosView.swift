@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 struct MacrosView: View {
-    @Environment(ProfileStore.self) private var store
+    @EnvironmentObject private var store: ProfileStore
 
     private var profile: Profile { store.activeProfile }
     private var macros: [Control] { profile.controls.filter { $0.kind == .macro } }
@@ -31,6 +31,10 @@ struct MacrosView: View {
         }
         .navigationTitle("Macros")
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                EditButton()
+                    .disabled(macros.isEmpty)
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     addMacro()
