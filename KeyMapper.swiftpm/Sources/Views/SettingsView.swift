@@ -45,6 +45,22 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Storage") {
+                LabeledContent("Location", value: store.storageLocation)
+                if !store.storagePath.isEmpty {
+                    Text(store.storagePath)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                }
+                if let error = store.lastSaveError {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
+            }
+
             Section("About") {
                 LabeledContent("Version", value: "1.0.0")
                 LabeledContent("Profile format", value: "v1 JSON")

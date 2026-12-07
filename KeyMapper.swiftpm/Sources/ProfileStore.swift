@@ -8,18 +8,22 @@ final class ProfileStore: ObservableObject {
     @Published var settings: AppSettings
     @Published var selectedControlID: UUID?
 
-    private let stateURL: URL
+    /// Where state is actually being written, and the last write error if any.
+    /// Surfaced in Settings so a sandbox/permission problem is visible instead of silent.
+    @Published private(set) var storageLocation: String = "Memory only"
+    @Published private(set) var storagePath: String = ""
+    @Published private(set) var lastSaveError: String?
+
+    private let stateURL: URL?
     private var pendingSave: Task<Void, Never>?
 
     init() {
-        let fileManager = FileManager.default
-        let base = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
-            ?? fileManager.temporaryDirectory
-        let directory = base.appendingPathComponent("KeyMapper", isDirectory: true)
-        try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
-        stateURL = directory.appendingPathComponent("state.json")
+        let resolved = Self.resolveStateURL()
+        stateURL = resolved.url
+        storageLocation = resolved.label
+        storagePath = resolved.url?.path ?? ""
 
-        if let data = try? Data(contentsOf: stateURL),
+        if let stateURL, let data = try? Data(contentsOf: stateURL),
            let state = try? JSONDecoder().decode(PersistedState.self, from: data),
            !state.profiles.isEmpty {
             profiles = state.profiles
@@ -123,6 +127,35 @@ final class ProfileStore: ObservableObject {
 
     // MARK: - Persistence
 
+    /// Picks the first directory we can actually create and write in.
+    /// Documents is the documented location; Application Support and the
+    /// temporary directory are fallbacks for sandbox setups (e.g. app
+    /// playgrounds) where Documents may be unavailable.
+    private static func resolveStateURL() -> (url: URL?, label: String) {
+        let fileManager = FileManager.default
+        let candidates: [(URL?, String)] = [
+            (fileManager.urls(for: .documentDirectory, in: .userDomainMask).first, "Documents"),
+            (try? fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true), "Application Support"),
+            (fileManager.temporaryDirectory, "Temporary")
+        ]
+
+        for (base, label) in candidates {
+            guard let base else { continue }
+            let directory = base.appendingPathComponent("KeyMapper", isDirectory: true)
+            do {
+                try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+                let probe = directory.appendingPathComponent(".write-probe")
+                try Data([0]).write(to: probe, options: .atomic)
+                try? fileManager.removeItem(at: probe)
+                return (directory.appendingPathComponent("state.json"), label)
+            } catch {
+                continue
+            }
+        }
+
+        return (nil, "Memory only")
+    }
+
     /// Coalesces rapid edits (dragging a control) into one write.
     func scheduleSave() {
         pendingSave?.cancel()
@@ -137,13 +170,23 @@ final class ProfileStore: ObservableObject {
         pendingSave?.cancel()
         pendingSave = nil
 
+        guard let stateURL else {
+            lastSaveError = "No writable storage location was found."
+            return
+        }
+
         let state = PersistedState(
             profiles: profiles,
             activeProfileID: activeProfileID,
             settings: settings
         )
-        guard let data = try? Self.encoder.encode(state) else { return }
-        try? data.write(to: stateURL, options: .atomic)
+        do {
+            let data = try Self.encoder.encode(state)
+            try data.write(to: stateURL, options: .atomic)
+            lastSaveError = nil
+        } catch {
+            lastSaveError = error.localizedDescription
+        }
     }
 
     // MARK: - Import and export
